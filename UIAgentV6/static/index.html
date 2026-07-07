@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>UIAgent V6 Minimal</title>
+    <link rel="stylesheet" href="/static/styles.css?v=20260707-2" />
+  </head>
+  <body>
+    <aside class="workflow-sidebar" id="workflowSidebar" aria-label="流程侧栏">
+      <button class="sidebar-toggle" id="sidebarToggleButton" type="button" aria-label="收起流程侧栏" aria-expanded="true">&lt;</button>
+      <div class="sidebar-content">
+        <div class="sidebar-head">
+          <p class="eyebrow">Workflow</p>
+          <h2>流程</h2>
+        </div>
+
+        <section class="sidebar-section" aria-label="配置">
+          <div class="config-pill" id="configStatus">读取配置中...</div>
+          <button class="secondary-button settings-button" id="settingsButton" type="button">API 设置</button>
+        </section>
+
+        <section class="sidebar-section" aria-label="流程操作">
+          <button id="newWorkflowButton" type="button">新建</button>
+          <button class="secondary-button voice-workflow-button" id="newVoiceOutputWorkflowButton" type="button">新建语音 Runtime workflow</button>
+          <input id="workflowNameInput" type="text" autocomplete="off" placeholder="流程名称" />
+          <button id="saveWorkflowButton" type="button">保存当前流程</button>
+        </section>
+
+        <section class="saved-workflows" aria-label="已保存流程">
+          <div class="section-title">已保存</div>
+          <div class="saved-workflow-list" id="savedWorkflowList"></div>
+        </section>
+      </div>
+    </aside>
+
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">UIAgent V6</p>
+          <h1>Minimal Agent Canvas</h1>
+        </div>
+        <div class="top-actions">
+          <div class="canvas-tools" aria-label="画布工具">
+            <button class="tool-button" id="centerRuntimeButton" type="button">回到 Runtime</button>
+            <button class="tool-button square" id="zoomOutButton" type="button" aria-label="缩小画布">-</button>
+            <button class="tool-button" id="zoomResetButton" type="button">100%</button>
+            <button class="tool-button square" id="zoomInButton" type="button" aria-label="放大画布">+</button>
+          </div>
+        </div>
+      </header>
+
+      <section class="module-library" aria-label="模块库">
+        <div class="library-group module-group-panel">
+          <span>保存流程</span>
+          <div class="module-group-body">
+            <div class="module-group-copy">已保存流程可放入画布或导出为单输入、单输出模块，端口类型会随封装保存。</div>
+            <div class="module-group-list" id="moduleGroupList"></div>
+          </div>
+        </div>
+        <div class="library-group library-input">
+          <span>输入端</span>
+          <div class="library-scroll">
+            <button class="module-add" data-add-module="chat" type="button">文字</button>
+            <button class="module-add" data-add-module="image" type="button">图片</button>
+            <button class="module-add" data-add-module="file" type="button">文件</button>
+            <button class="module-add" data-add-module="knowledge" type="button">知识库</button>
+          </div>
+        </div>
+        <div class="library-group library-model">
+          <span>模型端</span>
+          <div class="library-scroll">
+            <button class="module-add" data-add-module="llm" type="button">本地 LLM</button>
+            <button class="module-add" data-add-module="google-llm" type="button">Google API</button>
+            <button class="module-add" data-add-module="runtime" type="button">运行核</button>
+            <button class="module-add" data-add-module="voice-runtime" type="button">Voice Runtime</button>
+          </div>
+        </div>
+        <div class="library-group library-skill">
+          <span>Skill</span>
+          <div class="skill-library-body">
+            <div class="skill-filter-bar">
+              <input id="skillFilterInput" class="skill-filter-input" type="search" autocomplete="off" placeholder="搜索 skill / 关键词" />
+              <select id="skillCategorySelect" class="skill-category-select" aria-label="Skill category">
+                <option value="all">全部</option>
+                <option value="automation">调度</option>
+                <option value="data">数据</option>
+                <option value="web">网页</option>
+                <option value="media">媒体</option>
+                <option value="dev">代码</option>
+                <option value="output">输出</option>
+                <option value="ops">检测</option>
+              </select>
+            </div>
+            <div class="skill-category-strip" aria-label="Skill categories">
+              <button class="skill-category-chip active" data-skill-category-filter="all" type="button" aria-pressed="true">全部</button>
+              <button class="skill-category-chip" data-skill-category-filter="automation" type="button" aria-pressed="false">调度</button>
+              <button class="skill-category-chip" data-skill-category-filter="data" type="button" aria-pressed="false">数据</button>
+              <button class="skill-category-chip" data-skill-category-filter="web" type="button" aria-pressed="false">网页</button>
+              <button class="skill-category-chip" data-skill-category-filter="media" type="button" aria-pressed="false">媒体</button>
+              <button class="skill-category-chip" data-skill-category-filter="dev" type="button" aria-pressed="false">代码</button>
+              <button class="skill-category-chip" data-skill-category-filter="output" type="button" aria-pressed="false">输出</button>
+              <button class="skill-category-chip" data-skill-category-filter="ops" type="button" aria-pressed="false">检测</button>
+            </div>
+            <div class="skill-scroll" id="skillLibraryList">
+              <div class="skill-category-group" data-skill-group="automation">
+                <div class="skill-category-heading"><strong>调度</strong><span>1 个</span></div>
+                <button class="module-add skill-add" data-add-module="auto-skill" data-skill-category="automation" data-skill-keywords="auto detect route skill force 自动 检测 调度 强制 调用" type="button"><small>调度</small>Auto</button>
+              </div>
+              <div class="skill-category-group" data-skill-group="data">
+                <div class="skill-category-heading"><strong>数据</strong><span>2 个</span></div>
+                <button class="module-add skill-add" data-add-module="mysql-skill" data-skill-category="data" data-skill-keywords="mysql sql database table schema query 数据库 表 结构 查询" type="button"><small>数据</small>MySQL</button>
+                <button class="module-add skill-add" data-add-module="history-skill" data-skill-category="data" data-skill-keywords="history memory previous run context 历史 记忆 上下文 运行记录" type="button"><small>数据</small>History</button>
+              </div>
+              <div class="skill-category-group" data-skill-group="web">
+                <div class="skill-category-heading"><strong>网页</strong><span>4 个</span></div>
+                <button class="module-add skill-add" data-add-module="web-search-skill" data-skill-category="web" data-skill-keywords="web search google bing duckduckgo internet 搜索 联网 网页 新闻" type="button"><small>网页</small>Web Search</button>
+                <button class="module-add skill-add" data-add-module="web-scraper-skill" data-skill-category="web" data-skill-keywords="scrape crawler page html url extractor 抓取 页面 链接 提取" type="button"><small>网页</small>Scraper</button>
+                <button class="module-add skill-add" data-add-module="playwright-skill" data-skill-category="web" data-skill-keywords="playwright browser ui screenshot chromium page 浏览器 截图 测试 页面" type="button"><small>网页</small>Playwright</button>
+                <button class="module-add skill-add" data-add-module="rss-skill" data-skill-category="web" data-skill-keywords="rss atom feed news subscription 订阅源 新闻 feed" type="button"><small>网页</small>RSS</button>
+              </div>
+              <div class="skill-category-group" data-skill-group="media">
+                <div class="skill-category-heading"><strong>媒体</strong><span>1 个</span></div>
+                <button class="module-add skill-add" data-add-module="video-skill" data-skill-category="media" data-skill-keywords="video youtube bilibili subtitle captions media 视频 字幕 转录" type="button"><small>媒体</small>Video</button>
+              </div>
+              <div class="skill-category-group" data-skill-group="dev">
+                <div class="skill-category-heading"><strong>代码</strong><span>1 个</span></div>
+                <button class="module-add skill-add" data-add-module="github-skill" data-skill-category="dev" data-skill-keywords="github code repo download repository file 代码 仓库 下载 文件" type="button"><small>代码</small>GitHub</button>
+              </div>
+              <div class="skill-category-group" data-skill-group="output">
+                <div class="skill-category-heading"><strong>输出</strong><span>3 个</span></div>
+                <button class="module-add skill-add" data-add-module="document-write-skill" data-skill-category="output" data-skill-keywords="document write xlsx txt docx markdown file 文档 写入 保存 文件" type="button"><small>输出</small>Doc Write</button>
+                <button class="module-add skill-add" data-add-module="file-export-skill" data-skill-category="output" data-skill-keywords="file export save pdf csv xlsx docx txt 导出 保存 文件" type="button"><small>输出</small>File Export</button>
+                <button class="module-add skill-add" data-add-module="chart-skill" data-skill-category="output" data-skill-keywords="chart histogram plot graph visualization png 图表 可视化 折线 柱状" type="button"><small>输出</small>Chart</button>
+              </div>
+              <div class="skill-category-group" data-skill-group="ops">
+                <div class="skill-category-heading"><strong>检测</strong><span>1 个</span></div>
+                <button class="module-add skill-add" data-add-module="demo-readiness-skill" data-skill-category="ops" data-skill-keywords="demo readiness check test review quality 检查 测试 可用性" type="button"><small>检测</small>Demo Ready</button>
+              </div>
+            </div>
+            <div class="skill-filter-empty" id="skillFilterEmpty" hidden>没有匹配的 Skill</div>
+          </div>
+        </div>
+        <div class="library-group library-output">
+          <span>输出端</span>
+          <div class="library-scroll">
+            <button class="module-add" data-add-module="output" type="button">文本</button>
+            <button class="module-add" data-add-module="image-out" type="button">图片</button>
+            <button class="module-add" data-add-module="slack" type="button">Slack</button>
+            <button class="module-add" data-add-module="file-output" type="button">Save File</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="canvas-shell">
+        <svg class="link-layer" id="linkLayer" aria-hidden="true"></svg>
+        <div class="canvas" id="canvas" aria-label="minimal agent canvas">
+          <section class="module module-chat" data-node-id="chat-input" data-node-type="chat" style="left: 260px; top: 260px;">
+            <button class="port module-port port-right" data-port="chat-input" data-input-media="text" type="button" aria-label="连接文字输入"></button>
+            <div class="module-head drag-handle">
+              <p>文字输入</p>
+              <button class="delete-module" data-delete-node="chat-input" type="button" aria-label="删除文字输入">×</button>
+            </div>
+            <textarea id="textInput" class="text-input" placeholder="输入要交给 agent 的内容">测试链接</textarea>
+          </section>
+
+          <section class="module module-llm" data-node-id="llm-input" data-node-type="llm" data-provider="openai_compatible" style="left: 600px; top: 260px;">
+            <button class="port module-port port-bottom" data-port="llm-input" type="button" aria-label="连接本地 LLM"></button>
+            <div class="module-head drag-handle">
+              <p>本地 LLM 接入</p>
+              <button class="delete-module" data-delete-node="llm-input" type="button" aria-label="删除本地 LLM">×</button>
+            </div>
+            <label for="modelSelect">Ollama 本地模型</label>
+            <select class="model-select" id="modelSelect" data-provider="openai_compatible"></select>
+          </section>
+
+          <section class="module module-runtime selected-runtime" data-node-id="runtime-1" data-node-type="runtime" style="left: 520px; top: 520px;">
+            <button class="port runtime-port runtime-chat" data-port="runtime-1:chat" data-runtime-id="runtime-1" data-accepts="chat" type="button" aria-label="Runtime 文字输入端口"></button>
+            <button class="port runtime-port runtime-image" data-port="runtime-1:image" data-runtime-id="runtime-1" data-accepts="image" type="button" aria-label="Runtime 图片输入端口"></button>
+            <button class="port runtime-port runtime-file" data-port="runtime-1:file" data-runtime-id="runtime-1" data-accepts="file" type="button" aria-label="Runtime 文件输入端口"></button>
+            <button class="port runtime-port runtime-knowledge" data-port="runtime-1:knowledge" data-runtime-id="runtime-1" data-accepts="knowledge" type="button" aria-label="Runtime 知识库端口"></button>
+            <button class="port runtime-port runtime-llm" data-port="runtime-1:llm" data-runtime-id="runtime-1" data-accepts="llm" type="button" aria-label="Runtime LLM 端口"></button>
+            <button class="port runtime-port runtime-auto-skill" data-port="runtime-1:auto-skill" data-runtime-id="runtime-1" data-accepts="auto-skill" type="button" aria-label="Runtime Auto Skill Detect 端口"></button>
+            <button class="port runtime-port runtime-mysql-skill" data-port="runtime-1:mysql-skill" data-runtime-id="runtime-1" data-accepts="mysql-skill" type="button" aria-label="Runtime MySQL Skill 端口"></button>
+            <button class="port runtime-port runtime-web-search-skill" data-port="runtime-1:web-search-skill" data-runtime-id="runtime-1" data-accepts="web-search-skill" type="button" aria-label="Runtime Web Search Skill 端口"></button>
+            <button class="port runtime-port runtime-web-scraper-skill" data-port="runtime-1:web-scraper-skill" data-runtime-id="runtime-1" data-accepts="web-scraper-skill" type="button" aria-label="Runtime Web Scraper Skill 端口"></button>
+            <button class="port runtime-port runtime-playwright-skill" data-port="runtime-1:playwright-skill" data-runtime-id="runtime-1" data-accepts="playwright-skill" type="button" aria-label="Runtime Playwright Browser Skill 端口"></button>
+            <button class="port runtime-port runtime-github-skill" data-port="runtime-1:github-skill" data-runtime-id="runtime-1" data-accepts="github-skill" type="button" aria-label="Runtime GitHub Code Skill 端口"></button>
+            <button class="port runtime-port runtime-rss-skill" data-port="runtime-1:rss-skill" data-runtime-id="runtime-1" data-accepts="rss-skill" type="button" aria-label="Runtime RSS Skill 端口"></button>
+            <button class="port runtime-port runtime-video-skill" data-port="runtime-1:video-skill" data-runtime-id="runtime-1" data-accepts="video-skill" type="button" aria-label="Runtime Video Subtitle Skill 端口"></button>
+            <button class="port runtime-port runtime-history-skill" data-port="runtime-1:history-skill" data-runtime-id="runtime-1" data-accepts="history-skill" type="button" aria-label="Runtime History Skill 端口"></button>
+            <button class="port runtime-port runtime-demo-readiness-skill" data-port="runtime-1:demo-readiness-skill" data-runtime-id="runtime-1" data-accepts="demo-readiness-skill" type="button" aria-label="Runtime Demo Readiness Skill 端口"></button>
+            <button class="port runtime-port runtime-document-write-skill" data-port="runtime-1:document-write-skill" data-runtime-id="runtime-1" data-accepts="document-write-skill" type="button" aria-label="Runtime Document Write Skill 端口"></button>
+            <button class="port runtime-port runtime-file-export-skill" data-port="runtime-1:file-export-skill" data-runtime-id="runtime-1" data-accepts="file-export-skill" type="button" aria-label="Runtime File Export Skill 端口"></button>
+            <button class="port runtime-port runtime-output" data-port="runtime-1:output" data-runtime-id="runtime-1" data-accepts="output" type="button" aria-label="Runtime 文本输出端口"></button>
+            <button class="port runtime-port runtime-image-out" data-port="runtime-1:image-out" data-runtime-id="runtime-1" data-accepts="image-out" type="button" aria-label="Runtime 图片输出端口"></button>
+            <button class="port runtime-port runtime-slack" data-port="runtime-1:slack" data-runtime-id="runtime-1" data-accepts="slack" type="button" aria-label="Runtime Slack 输出端口"></button>
+            <button class="port runtime-port runtime-file-output" data-port="runtime-1:file-output" data-runtime-id="runtime-1" data-accepts="file-output" type="button" aria-label="Runtime Save File 输出端口"></button>
+            <div class="module-head drag-handle centered">
+              <p>Agent Runtime 1</p>
+              <button class="delete-module" data-delete-node="runtime-1" type="button" aria-label="删除 Runtime">×</button>
+            </div>
+            <div class="runtime-core">
+              <div class="runtime-icon">AI</div>
+              <div>
+                <strong id="runtimeStatus">等待运行</strong>
+                <span id="runtimeDetail">默认最小链路已连接</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="module module-output" data-node-id="text-output" data-node-type="output" style="left: 900px; top: 520px;">
+            <button class="port module-port port-left" data-port="text-output" data-output-sink-media="text" type="button" aria-label="连接文本输出"></button>
+            <button class="port module-port port-right output-chain-port" data-port="text-output:as-chat" data-connects-as="chat" data-output-media="text" type="button" aria-label="输出文本到文字输入或 Runtime"></button>
+            <div class="module-head drag-handle">
+              <p>文本输出</p>
+              <button class="delete-module" data-delete-node="text-output" type="button" aria-label="删除文本输出">×</button>
+            </div>
+            <textarea id="outputBox" class="output-box" readonly placeholder="Agent 文本输出会显示在这里"></textarea>
+          </section>
+        </div>
+        <div class="canvas-scroll-spacer" aria-hidden="true"></div>
+      </section>
+
+      <footer class="runbar">
+        <div class="hint" id="connectionHint">默认只有文字输入、本地 LLM 接入、Agent Runtime、文本输出。更多模块从顶部分类添加。</div>
+        <div class="run-controls" aria-label="运行控制">
+          <button class="secondary-button" id="backStepButton" type="button">上一步</button>
+          <button id="runButton" type="button">下一步</button>
+          <button id="runAllButton" type="button">全部运行</button>
+          <button class="secondary-button" id="refreshHistoryButton" type="button">刷新 History</button>
+          <button class="danger-button" id="stopRunButton" type="button" disabled>停止</button>
+        </div>
+      </footer>
+    </main>
+
+    <aside class="history-sidebar" id="historySidebar" aria-label="History 侧栏">
+      <button class="history-sidebar-toggle" id="historySidebarToggleButton" type="button" aria-label="收起 History 侧栏" aria-expanded="true">&gt;</button>
+      <div class="history-sidebar-content">
+        <div class="history-sidebar-head">
+          <p class="eyebrow">History</p>
+          <h2>运行记录</h2>
+        </div>
+        <section class="history-manager" aria-label="History 管理">
+          <div class="history-workflow-label" id="historyWorkflowLabel">当前流程</div>
+          <div class="history-list" id="historyList"></div>
+        </section>
+      </div>
+    </aside>
+
+    <div class="settings-backdrop" id="settingsBackdrop" hidden>
+      <section class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+        <div class="settings-head">
+          <div>
+            <p class="eyebrow">Settings</p>
+            <h2 id="settingsTitle">API 设置</h2>
+          </div>
+          <button class="delete-module" id="closeSettingsButton" type="button" aria-label="关闭设置">×</button>
+        </div>
+        <div class="settings-sections">
+          <section class="settings-section">
+            <div class="settings-section-head">
+              <h3>Local LLM</h3>
+              <p>Ollama, OpenAI-compatible, or MyAISat endpoint settings.</p>
+            </div>
+            <div class="settings-grid">
+              <div class="settings-field">
+                <label for="localInterfaceSelect">Interface</label>
+                <select id="localInterfaceSelect">
+                  <option value="ollama">Ollama local</option>
+                  <option value="openai_compatible">OpenAI-compatible</option>
+                  <option value="myaisat">MyAISat</option>
+                </select>
+              </div>
+              <div class="settings-field">
+                <label for="localDefaultModelSelect">Default model</label>
+                <select id="localDefaultModelSelect"></select>
+              </div>
+              <div class="settings-field settings-field-wide">
+                <label for="localApiUrlInput">API URL</label>
+                <input id="localApiUrlInput" type="text" autocomplete="off" placeholder="https://.../v1/chat/completions" />
+              </div>
+              <div class="settings-field settings-field-wide">
+                <label for="localModelOptionsInput">Model list</label>
+                <textarea id="localModelOptionsInput" class="settings-textarea" spellcheck="false" placeholder="One model per line, for example&#10;qwen3.6:8b&#10;qwen3:8b"></textarea>
+              </div>
+              <div class="settings-field">
+                <label for="localCustomModelInput">Add model</label>
+                <input id="localCustomModelInput" type="text" autocomplete="off" placeholder="qwen3.6:8b" />
+              </div>
+              <div class="settings-field">
+                <label for="localTokenInput">Token</label>
+                <input id="localTokenInput" type="password" autocomplete="off" placeholder="Leave blank to keep current token" />
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-section">
+            <div class="settings-section-head">
+              <h3>Google LLM</h3>
+              <p>Gemini and Gemma cloud model settings.</p>
+            </div>
+            <div class="settings-grid">
+              <div class="settings-field">
+                <label for="googleDefaultModelSelect">Default model</label>
+                <select id="googleDefaultModelSelect"></select>
+              </div>
+              <div class="settings-field">
+                <label for="googleApiKeyInput">API Key</label>
+                <input id="googleApiKeyInput" type="password" autocomplete="off" placeholder="Leave blank to keep current key" />
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-section">
+            <div class="settings-section-head">
+              <h3>Voice / TTS Provider</h3>
+              <p>CosyVoice runs as a separate local TTSProvider service and is called through HTTP.</p>
+            </div>
+            <div class="settings-grid">
+              <div class="settings-field">
+                <label for="ttsProviderSelect">Provider</label>
+                <select id="ttsProviderSelect">
+                  <option value="cosyvoice">CosyVoice Local API</option>
+                </select>
+              </div>
+              <div class="settings-field settings-field-wide">
+                <label for="ttsApiUrlInput">CosyVoice API URL</label>
+                <input id="ttsApiUrlInput" type="text" autocomplete="off" placeholder="http://127.0.0.1:9880" />
+              </div>
+              <div class="settings-field">
+                <label for="ttsDefaultVoiceInput">Default voice</label>
+                <input id="ttsDefaultVoiceInput" type="text" autocomplete="off" placeholder="default" />
+              </div>
+              <div class="settings-field">
+                <label for="ttsOutputFormatSelect">Output format</label>
+                <select id="ttsOutputFormatSelect">
+                  <option value="wav">WAV</option>
+                  <option value="mp3">MP3</option>
+                </select>
+              </div>
+              <div class="settings-field settings-field-wide">
+                <div class="inline-actions settings-inline-actions">
+                  <button class="small-button" id="testTtsButton" type="button">Test TTS Provider</button>
+                  <span id="ttsStatus">未检测</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-section">
+            <div class="settings-section-head">
+              <h3>Web Research</h3>
+              <p>Provider settings for Web Search Skill. Keys are stored locally and are not shown back in the browser.</p>
+            </div>
+            <div class="settings-grid">
+              <div class="settings-field">
+                <label for="webSearchProviderSelect">Provider</label>
+                <select id="webSearchProviderSelect">
+                  <option value="auto">Auto</option>
+                  <option value="duckduckgo">DuckDuckGo HTML</option>
+                  <option value="google">Google Custom Search</option>
+                  <option value="bing">Bing Web Search</option>
+                </select>
+              </div>
+              <div class="settings-field">
+                <label for="webSearchGoogleCxInput">Google CX</label>
+                <input id="webSearchGoogleCxInput" type="password" autocomplete="off" placeholder="Google Custom Search CX" />
+              </div>
+              <div class="settings-field">
+                <label for="webSearchGoogleKeyInput">Google Search API Key</label>
+                <input id="webSearchGoogleKeyInput" type="password" autocomplete="off" placeholder="Leave blank to keep current key" />
+              </div>
+              <div class="settings-field">
+                <label for="webSearchBingKeyInput">Bing Search API Key</label>
+                <input id="webSearchBingKeyInput" type="password" autocomplete="off" placeholder="Leave blank to keep current key" />
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-section">
+            <div class="settings-section-head">
+              <h3>Knowledge Base</h3>
+              <p>Use one local folder as retrieval context for connected Runtime nodes.</p>
+            </div>
+            <div class="settings-grid">
+              <div class="settings-field settings-field-wide">
+                <label for="knowledgePathInput">Folder path</label>
+                <input id="knowledgePathInput" type="text" autocomplete="off" placeholder="C:\Users\cyrus\Documents\knowledge" />
+              </div>
+              <div class="settings-field">
+                <label for="knowledgeMaxFilesInput">Max files</label>
+                <input id="knowledgeMaxFilesInput" type="number" min="1" max="30" step="1" />
+              </div>
+              <div class="settings-field settings-field-wide">
+                <label for="knowledgeUploadInput">Upload to docs/knowledge</label>
+                <input id="knowledgeUploadInput" type="file" />
+              </div>
+              <div class="settings-field settings-field-wide">
+                <div class="inline-actions settings-inline-actions">
+                  <button class="small-button secondary" id="uploadKnowledgeButton" type="button">Upload knowledge file</button>
+                  <span id="knowledgeUploadStatus">User knowledge files are stored under docs/knowledge.</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-section">
+            <div class="settings-section-head">
+              <h3>MySQL Skill</h3>
+              <p>Connection settings for the MySQL skill. Password is saved locally and never shown back in the browser.</p>
+            </div>
+            <div class="settings-grid">
+              <div class="settings-field">
+                <label for="mysqlHostInput">Host</label>
+                <input id="mysqlHostInput" type="text" autocomplete="off" placeholder="127.0.0.1" />
+              </div>
+              <div class="settings-field">
+                <label for="mysqlPortInput">Port</label>
+                <input id="mysqlPortInput" type="number" min="1" max="65535" step="1" placeholder="3306" />
+              </div>
+              <div class="settings-field">
+                <label for="mysqlDatabaseInput">Database</label>
+                <input id="mysqlDatabaseInput" type="text" autocomplete="off" placeholder="app_db" />
+              </div>
+              <div class="settings-field">
+                <label for="mysqlUserInput">User</label>
+                <input id="mysqlUserInput" type="text" autocomplete="off" placeholder="root" />
+              </div>
+              <div class="settings-field settings-field-wide">
+                <label for="mysqlPasswordInput">Password</label>
+                <input id="mysqlPasswordInput" type="password" autocomplete="off" placeholder="Leave blank to keep current password" />
+              </div>
+              <div class="settings-field settings-field-wide">
+                <div class="inline-actions settings-inline-actions">
+                  <button class="small-button secondary" id="testMysqlButton" type="button">Test MySQL</button>
+                  <span id="mysqlStatus">MySQL status not checked.</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-section">
+            <div class="settings-section-head">
+              <h3>Slack</h3>
+              <p>Send Runtime text output through a connected Slack output module.</p>
+            </div>
+            <div class="settings-grid">
+              <div class="settings-field settings-field-wide">
+                <label for="slackWebhookInput">Incoming Webhook URL</label>
+                <input id="slackWebhookInput" type="password" autocomplete="off" placeholder="Leave blank to keep current webhook" />
+              </div>
+              <div class="settings-field">
+                <label for="slackBotTokenInput">Bot Token</label>
+                <input id="slackBotTokenInput" type="password" autocomplete="off" placeholder="xoxb-..." />
+              </div>
+              <div class="settings-field">
+                <label for="slackChannelInput">Channel</label>
+                <input id="slackChannelInput" type="text" autocomplete="off" placeholder="#general or C0123..." />
+              </div>
+              <div class="settings-field settings-field-wide">
+                <div class="inline-actions settings-inline-actions">
+                  <button class="small-button secondary" id="testSlackButton" type="button">Test Slack</button>
+                  <span id="slackStatus">Slack status not checked.</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-section">
+            <div class="settings-section-head">
+              <h3>定时任务</h3>
+              <p>把已保存 workflow 放入定时任务；UIAgent 页面打开时会按计划自动运行。</p>
+            </div>
+            <div class="settings-grid">
+              <div class="settings-field">
+                <label for="scheduleNameInput">任务名</label>
+                <input id="scheduleNameInput" type="text" autocomplete="off" placeholder="每日报告 / 数据巡检" />
+              </div>
+              <div class="settings-field">
+                <label for="scheduleWorkflowSelect">Workflow</label>
+                <select id="scheduleWorkflowSelect"></select>
+              </div>
+              <div class="settings-field">
+                <label for="scheduleModeSelect">运行方式</label>
+                <select id="scheduleModeSelect">
+                  <option value="interval">每 N 分钟</option>
+                  <option value="daily">每天固定时间</option>
+                  <option value="once">指定时间一次</option>
+                </select>
+              </div>
+              <div class="settings-field">
+                <label for="scheduleIntervalInput">间隔分钟</label>
+                <input id="scheduleIntervalInput" type="number" min="1" step="1" value="60" />
+              </div>
+              <div class="settings-field">
+                <label for="scheduleDailyTimeInput">每天时间</label>
+                <input id="scheduleDailyTimeInput" type="time" value="09:00" />
+              </div>
+              <div class="settings-field">
+                <label for="scheduleOnceAtInput">一次性时间</label>
+                <input id="scheduleOnceAtInput" type="datetime-local" />
+              </div>
+              <div class="settings-field settings-field-wide">
+                <label for="scheduleInputText">输入信息</label>
+                <textarea id="scheduleInputText" class="settings-textarea" spellcheck="false" placeholder="定时触发时传给 workflow 的文字输入"></textarea>
+              </div>
+              <div class="settings-field settings-field-wide">
+                <label for="scheduleOutputPathInput">输出保存文档信息</label>
+                <input id="scheduleOutputPathInput" type="text" autocomplete="off" placeholder="daily-report.txt / charts/report.png / 留空则用 workflow 内设置" />
+              </div>
+              <div class="settings-field settings-field-wide">
+                <div class="inline-actions settings-inline-actions">
+                  <button class="small-button secondary" id="saveScheduleTaskButton" type="button">保存定时任务</button>
+                  <span id="scheduleStatus">定时任务保存在浏览器本地；页面关闭时不会触发。</span>
+                </div>
+              </div>
+              <div class="settings-field settings-field-wide">
+                <div class="schedule-task-list" id="scheduleTaskList"></div>
+              </div>
+            </div>
+          </section>
+        </div>
+        <div class="settings-actions">
+          <span id="settingsStatus">API key 会保存到本地 config/llm.local.json。</span>
+          <button id="saveSettingsButton" type="button">保存设置</button>
+        </div>
+      </section>
+    </div>
+
+    <script src="/static/app.js?v=20260707-2"></script>
+  </body>
+</html>

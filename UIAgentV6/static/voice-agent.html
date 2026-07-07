@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>UIAgent Voice Agent</title>
+    <link rel="stylesheet" href="/static/voice-agent.css?v=20260706-2" />
+  </head>
+  <body>
+    <main class="voice-shell">
+      <header class="voice-header">
+        <div>
+          <p class="eyebrow">Voice Agent</p>
+          <h1 id="agentTitle">加载语音 Agent...</h1>
+          <p id="agentMeta">正在读取 workflow 配置</p>
+        </div>
+        <a class="editor-link" href="/">回到编辑器</a>
+      </header>
+
+      <section class="conversation-panel" aria-live="polite">
+        <div class="conversation-log" id="conversationLog"></div>
+      </section>
+
+      <section class="control-panel" aria-label="语音对话控制">
+        <div class="status-row">
+          <span class="status-pill" id="agentStatus">待机</span>
+          <label class="toggle-row">
+            <input id="autoContinueInput" type="checkbox" />
+            连续对话
+          </label>
+          <label class="toggle-row">
+            <input id="bargeInInput" type="checkbox" checked />
+            允许打断
+          </label>
+        </div>
+
+        <div class="manual-input-row">
+          <textarea id="manualInput" placeholder="也可以直接输入文字，然后发送给这个语音 Agent"></textarea>
+          <button id="sendTextButton" type="button">发送</button>
+        </div>
+
+        <div class="voice-controls">
+          <button class="mic-button" id="micButton" type="button" aria-label="开始语音输入">
+            <span id="micIcon">●</span>
+            <strong id="micLabel">开始说话</strong>
+          </button>
+          <button class="secondary-button" id="stopSpeechButton" type="button">停止朗读</button>
+          <button class="secondary-button" id="stopRunButton" type="button" disabled>停止运行</button>
+        </div>
+
+        <div class="voice-options">
+          <label>
+            音色
+            <select id="voiceSelect"></select>
+          </label>
+          <label>
+            语速
+            <input id="rateInput" type="range" min="0.7" max="1.4" step="0.05" value="1" />
+          </label>
+        </div>
+      </section>
+    </main>
+
+    <script src="/static/voice-agent.js?v=20260706-2"></script>
+  </body>
+</html>

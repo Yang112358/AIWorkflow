@@ -1,0 +1,17 @@
+__pycache__/
+.venv/
+*.pyc
+*.log
+config/llm.local.json
+docs/history/*.jsonl
+docs/history/runs/*.json
+docs/knowledge/*
+!docs/knowledge/.gitkeep
+docs/uploads/*
+!docs/uploads/.gitkeep
+docs/outputs/*
+!docs/outputs/.gitkeep
+docs/github/*
+!docs/github/.gitkeep
+docs/workflows/*
+!docs/workflows/.gitkeep

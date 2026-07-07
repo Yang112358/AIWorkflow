@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+httpx
+pydantic
+numpy
+matplotlib
+playwright
+mysql-connector-python
+pypdf
+yt-dlp

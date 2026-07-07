@@ -1,0 +1,31 @@
+{
+  "provider": "openai_compatible",
+  "local_interface": "openai_compatible",
+  "api_url": "https://api.myaisat.com/v1/chat/completions",
+  "bearer_token": "",
+  "default_model": "qwen3.6:8b",
+  "model_options": [
+    "qwen3.6:8b",
+    "qwen3:8b"
+  ],
+  "google_api_key": "",
+  "google_default_model": "gemini-2.0-flash",
+  "google_model_options": [
+    "gemini-2.0-flash",
+    "gemini-1.5-flash",
+    "gemma-4-31b-it"
+  ],
+  "system_prompt": "你是一个高效的 AI 助手，回答请尽可能简洁。",
+  "temperature": 0.7,
+  "timeout_seconds": 60,
+  "knowledge_base_path": "",
+  "knowledge_max_files": 6,
+  "slack_webhook_url": "",
+  "slack_bot_token": "",
+  "slack_channel": "",
+  "mysql_host": "",
+  "mysql_port": 3306,
+  "mysql_database": "",
+  "mysql_user": "",
+  "mysql_password": ""
+}

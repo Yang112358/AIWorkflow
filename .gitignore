@@ -1,0 +1,26 @@
+# Python/runtime cache
+__pycache__/
+*.pyc
+.venv/
+*.log
+
+# UIAgentV6 local config and user data
+UIAgentV6/config/llm.local.json
+UIAgentV6/docs/history/*.jsonl
+UIAgentV6/docs/history/runs/*.json
+UIAgentV6/docs/knowledge/*
+!UIAgentV6/docs/knowledge/.gitkeep
+UIAgentV6/docs/uploads/*
+!UIAgentV6/docs/uploads/.gitkeep
+UIAgentV6/docs/outputs/*
+!UIAgentV6/docs/outputs/.gitkeep
+UIAgentV6/docs/github/*
+!UIAgentV6/docs/github/.gitkeep
+UIAgentV6/docs/workflows/*
+!UIAgentV6/docs/workflows/.gitkeep
+
+# TTSProvider generated/local state
+TTSProvider/outputs/*
+!TTSProvider/outputs/.gitkeep
+TTSProvider/config/
+

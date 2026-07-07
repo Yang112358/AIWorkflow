@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>UIAgent Voice Runtime Studio</title>
+    <link rel="stylesheet" href="/static/voice-output-studio.css?v=20260707-3" />
+  </head>
+  <body>
+    <main class="studio-shell">
+      <aside class="control-rail" aria-label="Voice Runtime controls">
+        <header>
+          <p class="eyebrow">Voice Runtime Workflow</p>
+          <input id="workflowNameInput" class="title-input" type="text" autocomplete="off" />
+          <p id="workflowMeta" class="muted">Loading workflow</p>
+        </header>
+
+        <section class="panel-block">
+          <h2>朗读稿 Agent</h2>
+          <label class="toggle-line">
+            <input id="useAiInput" type="checkbox" checked />
+            使用 LLM 将输入改写为适合朗读的文本
+          </label>
+          <label>
+            LLM Provider
+            <select id="llmProviderSelect">
+              <option value="openai_compatible">Local / OpenAI-compatible</option>
+              <option value="google">Google Gemini</option>
+            </select>
+          </label>
+          <label>
+            Model
+            <select id="llmModelSelect"></select>
+          </label>
+          <label>
+            语音人物设定
+            <input id="personaInput" type="text" autocomplete="off" placeholder="温柔、清晰、可信赖的中文旁白" />
+          </label>
+        </section>
+
+        <section class="panel-block">
+          <div class="section-title-row">
+            <h2>TTSProvider API</h2>
+            <span id="ttsStatus" class="mini-status">未检测</span>
+          </div>
+          <label>
+            Provider
+            <select id="ttsProviderSelect">
+              <option value="cosyvoice">CosyVoice Local API</option>
+            </select>
+          </label>
+          <label>
+            API URL
+            <input id="ttsApiUrlInput" type="text" autocomplete="off" placeholder="http://127.0.0.1:9880" />
+          </label>
+          <div class="button-row compact">
+            <button class="secondary-button" id="testTtsButton" type="button">测试连接</button>
+            <button class="secondary-button" id="loadTtsConfigButton" type="button">读取配置</button>
+            <button class="secondary-button" id="saveTtsConfigButton" type="button">保存配置</button>
+          </div>
+        </section>
+
+        <section class="panel-block">
+          <h2>语音输出配置</h2>
+          <label>
+            音色 / Voice ID
+            <input id="ttsVoiceInput" type="text" autocomplete="off" placeholder="default" />
+          </label>
+          <label>
+            CosyVoice 模式
+            <select id="ttsModeSelect">
+              <option value="instruct">Instruct 情绪控制</option>
+              <option value="sft">预置音色</option>
+              <option value="zero_shot">Zero-shot 参考音色</option>
+              <option value="cross_lingual">跨语种参考音色</option>
+            </select>
+          </label>
+          <label>
+            语言
+            <select id="languageSelect">
+              <option value="zh-CN">中文普通话</option>
+              <option value="zh-TW">中文繁体</option>
+              <option value="en-US">English US</option>
+              <option value="ja-JP">日本語</option>
+              <option value="ko-KR">한국어</option>
+            </select>
+          </label>
+          <label>
+            情感
+            <select id="emotionSelect">
+              <option value="warm">温暖</option>
+              <option value="neutral">自然</option>
+              <option value="happy">开心</option>
+              <option value="serious">严肃</option>
+              <option value="empathetic">共情</option>
+              <option value="excited">兴奋</option>
+              <option value="calm">平静</option>
+            </select>
+          </label>
+          <label>
+            风格
+            <select id="styleSelect">
+              <option value="storytelling">故事感</option>
+              <option value="customer_service">客服感</option>
+              <option value="news_anchor">播报感</option>
+              <option value="podcast">播客感</option>
+              <option value="teacher">讲解感</option>
+              <option value="commercial">广告感</option>
+            </select>
+          </label>
+          <label>
+            语速 <span id="speedValue">1.00</span>
+            <input id="speedInput" type="range" min="0.7" max="1.45" step="0.05" value="1" />
+          </label>
+          <label>
+            音高 <span id="pitchValue">1.00</span>
+            <input id="pitchInput" type="range" min="0.7" max="1.35" step="0.05" value="1" />
+          </label>
+          <label>
+            音量 <span id="volumeValue">1.00</span>
+            <input id="volumeInput" type="range" min="0.1" max="1" step="0.05" value="1" />
+          </label>
+          <div class="settings-two">
+            <label>
+              输出格式
+              <select id="ttsOutputFormatSelect">
+                <option value="wav">WAV</option>
+                <option value="mp3">MP3</option>
+              </select>
+            </label>
+            <label>
+              Sample rate
+              <input id="ttsSampleRateInput" type="number" min="8000" max="48000" step="50" value="22050" />
+            </label>
+          </div>
+        </section>
+
+        <section class="panel-block">
+          <h2>参考音色 / 指令</h2>
+          <label>
+            Prompt text
+            <textarea id="promptTextInput" class="mini-textarea" placeholder="Zero-shot 模式下，可填写参考音频对应文本"></textarea>
+          </label>
+          <label>
+            Reference audio URL
+            <input id="referenceAudioInput" type="text" autocomplete="off" placeholder="http://127.0.0.1:9880/outputs/reference.wav" />
+          </label>
+          <label>
+            Provider instruction
+            <textarea id="ttsInstructionInput" class="mini-textarea" placeholder="例如：用温暖、亲切、自然的语气朗读，停顿更清晰"></textarea>
+          </label>
+        </section>
+
+        <div class="rail-actions">
+          <button id="saveButton" type="button">保存 workflow</button>
+          <a class="secondary-link" href="/">回到编辑器</a>
+        </div>
+      </aside>
+
+      <section class="workbench">
+        <header class="workbench-head">
+          <div>
+            <p class="eyebrow">Voice Runtime</p>
+            <h1>语音 workflow 调音台</h1>
+          </div>
+          <div class="status-pill" id="statusText">待机</div>
+        </header>
+
+        <div class="script-grid">
+          <section class="script-column">
+            <div class="column-head">
+              <h2>文本 / transcript 输入</h2>
+              <button id="generateButton" type="button">生成朗读稿</button>
+            </div>
+            <textarea id="sourceTextInput" placeholder="把要朗读的文本，或 STTProvider 返回的 transcript 放在这里"></textarea>
+          </section>
+
+          <section class="script-column">
+            <div class="column-head">
+              <h2>朗读稿</h2>
+              <div class="button-row">
+                <button id="synthesizeButton" type="button">生成 TTS 音频</button>
+                <button class="secondary-button" id="stopButton" type="button">停止</button>
+              </div>
+            </div>
+            <textarea id="performanceTextInput" placeholder="AI 生成后的朗读稿会显示在这里"></textarea>
+            <audio id="audioPreview" controls hidden></audio>
+          </section>
+        </div>
+
+        <section class="trace-panel">
+          <h2>调试信息</h2>
+          <pre id="traceOutput">等待生成</pre>
+        </section>
+      </section>
+    </main>
+
+    <script src="/static/voice-output-studio.js?v=20260707-3"></script>
+  </body>
+</html>
